@@ -31,6 +31,10 @@ report_urls = [
 _students = DefaultRouter()
 _students.register('students', parent_portal_controller.StudentApiController, basename='student')
 api_urls = [
+    path('auth/csrf/', auth_controller.api_csrf, name='api-csrf'),
+    path('auth/login/', auth_controller.api_login, name='api-login'),
+    path('auth/logout/', auth_controller.api_logout, name='api-logout'),
+    path('auth/me/', auth_controller.api_me, name='api-me'),
     *_students.urls,
     path('students/<int:pk>/grades/', grade_controller.StudentGradesApiController.as_view(), name='student-grades'),
     path('students/<int:pk>/attendance/', attendance_controller.StudentAttendanceApiController.as_view(),

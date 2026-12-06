@@ -15,7 +15,9 @@ SECRET_KEY = 'django-insecure-29k6wvk_7qpr8e(=xge_87%52lc-s9l!%&23r*34v!5q2=ugbp
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = []
+# Empty means localhost only (while DEBUG). To open the dev server from a phone, set
+# DJANGO_ALLOWED_HOSTS to the PC's address, e.g. 192.168.1.23 (comma-separated for several).
+ALLOWED_HOSTS = [h.strip() for h in os.environ.get("DJANGO_ALLOWED_HOSTS", "").split(",") if h.strip()]
 
 
 INSTALLED_APPS = [

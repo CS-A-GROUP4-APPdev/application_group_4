@@ -1,36 +1,29 @@
-// Temporary front-end-only login so the screens can be tested before the API exists.
-// Replace login() with a POST to the Django JWT endpoint, and keep the rest as is.
-const KEY = 'gabay_user'
+// Login against the Django API (session cookie). No password or user data is kept in the browser:
+// who is logged in always comes from the server (GET /api/auth/me/).
+import { get, post } from './api.js'
 
-// Demo account (dummy data only): username "nanay", password "gabay123"
-const DEMO_USERS = [{ username: 'nanay', password: 'gabay123', role: 'parent', name: 'Elena Cruz' }]
-
+// Where each role lands after login. Other roles are added when their screens are built.
 export const HOME_BY_ROLE = {
   parent: '/dashboard',
-  // teacher: '/attendance', adviser: '/attendance'  (added when those screens are built)
 }
 
-export function currentUser() {
+export async function fetchCurrentUser() {
   try {
-    return JSON.parse(sessionStorage.getItem(KEY) || localStorage.getItem(KEY))
-  } catch {
-    return null
+    return await get('/api/auth/me/')
+  } catch (err) {
+    if (err.status === 401) return null
+    throw err
   }
 }
 
 export async function login(username, password, remember) {
-  await new Promise((r) => setTimeout(r, 300)) // pretend network delay
-  const found = DEMO_USERS.find((u) => u.username === username && u.password === password)
-  if (!found) throw new Error('Wrong username or password. Check them and try again.')
-
-  const user = { username: found.username, role: found.role, name: found.name }
-  logout()
-  // "Remember me" keeps the session after the browser closes; otherwise it ends with the tab.
-  ;(remember ? localStorage : sessionStorage).setItem(KEY, JSON.stringify(user))
+  await get('/api/auth/csrf/') // makes Django set the CSRF cookie that the POST below sends back
+  const user = await post('/api/auth/login/', { username, password, remember })
+  if (!HOME_BY_ROLE[user.role]) {
+    await post('/api/auth/logout/').catch(() => {}) // do not leave a session open for a screen that does not exist yet
+    throw new Error('This app is for parents for now. Staff screens are coming soon.')
+  }
   return user
 }
 
-export function logout() {
-  sessionStorage.removeItem(KEY)
-  localStorage.removeItem(KEY)
-}
+export const logout = () => post('/api/auth/logout/')

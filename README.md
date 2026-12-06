@@ -2,6 +2,23 @@
 
 Backend built with Python, Django, and Django REST Framework.
 
+### What's new in this update
+**The React frontend is now connected to the Django backend.** The parent app no longer uses mock data: it logs in with real accounts and shows real students, grades and attendance, still following the privacy rule (a parent only sees a child with a consented link).
+
+- **Login API** (`/api/auth/csrf/`, `login/`, `logout/`, `me/`): session cookie plus CSRF, no tokens stored in the browser. "Remember me" keeps the session for 8 hours. Staff accounts are refused in the React app for now (it is parents only).
+- **Frontend wiring**: `api.js` (requests and CSRF header), `AuthContext.jsx` / `auth.js` (who is logged in), a real `Login` page, and the parent dashboard (`ParentDashboard`, `TrendChart`, `AttendanceCalendar`) reading from the API. New tests: `tests/test_auth_api.py` and `childData.test.js`.
+- **One address for the browser**: Vite forwards `/api`, `/admin` and `/static` to Django on `127.0.0.1:8000`, so the login cookie works without CORS and the Django admin is reachable from a phone at `http://<PC address>:5173/admin/`.
+- **`python dev.py` runs the whole program**: checks Django and runs `npm install` on the first run, uses PostgreSQL if it is running (otherwise SQLite), applies migrations, loads the demo accounts, starts the backend and frontend, and prints the links. Use `python dev.py --local` to keep it to this PC only.
+- **Phone access with no manual setup**: `dev.py` finds the PC's Wi-Fi address and sets `DJANGO_ALLOWED_HOSTS` for you, and `settings.py` builds `CSRF_TRUSTED_ORIGINS` from it, so login works from a phone on the same Wi-Fi. Windows Firewall may ask to allow Node and Python on private networks.
+- **Django admin**: create a superuser once with `python manage.py createsuperuser` (set the same `DB_ENGINE` that `dev.py` printed if it is using SQLite).
+
+### Run everything with one command
+```
+python dev.py            # database + backend + frontend, also reachable from your phone on the same Wi-Fi
+python dev.py --local    # this PC only (use on public or school Wi-Fi)
+```
+It uses PostgreSQL if it is running (otherwise SQLite), applies migrations, loads the demo accounts, finds your PC's Wi-Fi address and prints the links to open (`http://<PC address>:5173` on the phone).
+
 ### Setup (PostgreSQL, the main database)
 ```
 createdb gabay                      # or create the database in pgAdmin
@@ -87,7 +104,7 @@ tests/                  test_models, one test file per controller, test_project_
 The flow follows the proposal ("controllers handle requests and call the model and services"): the **Controller** calls the Model,
 receives the data, and passes it to the View. A Model never calls a View.
 
-The React app is the View layer itself (`gabay/views/frontend/`): pages, components and dummy data only, with no MVC of its own.
+The React app is the View layer itself (`gabay/views/frontend/`): pages, components and the small functions that shape API data for them, with no MVC of its own. It gets all its data from the JSON API below.
 See its own [README](gabay/views/frontend/README.md) for how to run it.
 
 `tests/test_project_structure.py` fails if a layer does another layer's job (for example a controller that builds
@@ -105,6 +122,7 @@ its own query), so the structure stays MVC as the project grows.
 | `/staff/overview/` | Principal and admin only |
 | `/students/<id>/` | Anyone logged in, but only for students they may view (else 404) |
 | `/api/students/`, `/api/students/<id>/`, `.../grades/`, `.../attendance/` | Logged in; same visibility rule |
+| `/api/auth/csrf/` (GET), `/api/auth/login/` (POST), `/api/auth/logout/` (POST), `/api/auth/me/` (GET) | Everyone (me gives 401 when logged out). Session login for the React app; POSTs need the CSRF token |
 | `/admin/` | Django admin |
 
 A logged-in user who opens a page their role cannot use sees the custom 403 page

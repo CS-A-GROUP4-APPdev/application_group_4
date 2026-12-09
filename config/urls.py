@@ -39,6 +39,10 @@ api_urls = [
     path('students/<int:pk>/grades/', grade_controller.StudentGradesApiController.as_view(), name='student-grades'),
     path('students/<int:pk>/attendance/', attendance_controller.StudentAttendanceApiController.as_view(),
          name='student-attendance'),
+    path('attendance/options/', attendance_controller.AttendanceOptionsApiController.as_view(),
+         name='attendance-options'),
+    path('attendance/sheet/', attendance_controller.AttendanceSheetApiController.as_view(),
+         name='attendance-sheet'),
 ]
 
 urlpatterns = [

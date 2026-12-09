@@ -100,3 +100,26 @@ body { background-color: var(--g-paper); }
 .login-headline { font-size: clamp(2rem, 3.2vw, 2.9rem); font-weight: 700; line-height: 1.15; letter-spacing: -0.02em; max-width: 15ch; }
 .login-box { width: 100%; max-width: 440px; }
 @media (min-width: 992px) { .login-box { border: 1px solid var(--g-line); padding: 2.25rem; } }
+
+/* ---------- Attendance encoding ---------- */
+.attn-list { list-style: none; margin: 0; padding: 0; }
+.attn-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; padding: .65rem 0; border-top: 1px solid var(--g-line); }
+.attn-row:first-child { border-top: 0; }
+.attn-name { display: block; font-weight: 700; }
+.attn-lrn { display: block; color: var(--g-muted); font-size: .85rem; }
+.attn-group .btn { min-width: 2.75rem; }
+/* The chosen status fills with its own color (the same colors as the parent's calendar). */
+.btn-check:checked + .btn.attn-present { background: var(--g-present); border-color: var(--g-present); color: #fff; }
+.btn-check:checked + .btn.attn-absent { background: var(--g-absent); border-color: var(--g-absent); color: #fff; }
+.btn-check:checked + .btn.attn-late { background: var(--g-late); border-color: var(--g-late); color: #fff; }
+.btn-check:checked + .btn.attn-excused { background: var(--g-excused); border-color: var(--g-excused); color: #fff; }
+.btn-check:focus-visible + .btn { outline: 3px solid #1d4ed8; outline-offset: 2px; }
+
+.attn-chips { display: flex; flex-wrap: wrap; gap: .4rem; list-style: none; padding: 0; margin: 0; }
+.attn-chip { background: #f0f2ef; color: var(--g-ink); border-radius: 999px; padding: .15rem .7rem; font-size: .85rem; }
+.attn-chip-present { background: #d8efec; color: var(--g-present); }
+.attn-chip-absent { background: #fbdde4; color: var(--g-absent); }
+.attn-chip-late { background: #fdebd0; color: var(--g-late); }
+.attn-chip-excused { background: #e0e0fa; color: var(--g-excused); }
+
+.recorded-note { background: var(--g-warn-bg); border: 1px solid var(--g-warn-line); border-radius: 8px; padding: .5rem .75rem; }

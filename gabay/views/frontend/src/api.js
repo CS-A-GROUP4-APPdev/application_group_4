@@ -42,6 +42,7 @@ async function request(method, path, body) {
 
 export const get = (path) => request('GET', path)
 export const post = (path, body = {}) => request('POST', path, body)
+export const put = (path, body = {}) => request('PUT', path, body)
 
 // 401 (not logged in) and 403 (API without a session) both mean: log in again.
 export const isSessionError = (err) => err instanceof ApiError && (err.status === 401 || err.status === 403)

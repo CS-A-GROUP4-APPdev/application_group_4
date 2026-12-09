@@ -4,13 +4,17 @@ Handles login, logout, the home redirect and access control. It is also the home
 the role guards (``parent_required``, ``staff_required``, ...) that every other
 controller uses to protect its pages.
 """
+import json
 from functools import wraps
 
+from django.contrib import auth as django_auth
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.views import LoginView, LogoutView
 from django.core.exceptions import PermissionDenied
 from django.shortcuts import redirect
 from django.urls import reverse
+from django.views.decorators.csrf import ensure_csrf_cookie
+from django.views.decorators.http import require_GET, require_POST
 
 from gabay.models import STAFF_ROLES, User, effective_role
 from gabay.views import auth_view
@@ -81,3 +85,47 @@ def forbidden(request, exception=None):
     """Custom 403 Forbidden page (wired up as handler403 in config/urls.py)."""
     home = home_url_for(request.user) if request.user.is_authenticated else None
     return auth_view.render_forbidden(request, home)
+
+
+# ---------------------------------------------------------------- JSON API for the React app
+# Session login: the browser keeps the session cookie, and every state-changing request must
+# send the CSRF token (header X-CSRFToken). The React app first calls api_csrf to get the cookie.
+def _json_body(request):
+    """The request's JSON body as a dict ({} if it is missing or not a JSON object)."""
+    try:
+        body = json.loads(request.body or b"{}")
+    except ValueError:
+        return {}
+    return body if isinstance(body, dict) else {}
+
+
+@ensure_csrf_cookie
+@require_GET
+def api_csrf(request):
+    return auth_view.json_message("CSRF cookie set.")
+
+
+@require_POST
+def api_login(request):
+    body = _json_body(request)
+    user = django_auth.authenticate(
+        request, username=str(body.get("username", "")).strip(), password=str(body.get("password", "")))
+    if user is None:  # wrong password, unknown user and inactive account all look the same on purpose
+        return auth_view.json_message("Wrong username or password. Check them and try again.", status=400)
+    django_auth.login(request, user)
+    if not body.get("remember"):
+        request.session.set_expiry(0)  # session ends when the browser closes
+    return auth_view.json_user(user)
+
+
+@require_POST
+def api_logout(request):
+    django_auth.logout(request)
+    return auth_view.json_message("Logged out.")
+
+
+@require_GET
+def api_me(request):
+    if not request.user.is_authenticated:
+        return auth_view.json_message("Not logged in.", status=401)
+    return auth_view.json_user(request.user)

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Navigate, useNavigate } from 'react-router-dom'
-import { HOME_BY_ROLE, currentUser, login } from '../auth.js'
+import { HOME_BY_ROLE } from '../auth.js'
+import { useAuth } from '../AuthContext.jsx'
 
 export default function Login() {
   const navigate = useNavigate()
@@ -11,8 +12,8 @@ export default function Login() {
   const [failure, setFailure] = useState('')
   const [busy, setBusy] = useState(false)
 
-  const existing = currentUser()
-  if (existing && HOME_BY_ROLE[existing.role]) return <Navigate to={HOME_BY_ROLE[existing.role]} replace />
+  const { user: existing, loading, signIn } = useAuth()
+  if (!loading && existing && HOME_BY_ROLE[existing.role]) return <Navigate to={HOME_BY_ROLE[existing.role]} replace />
 
   async function onSubmit(e) {
     e.preventDefault()
@@ -25,7 +26,7 @@ export default function Login() {
 
     setBusy(true)
     try {
-      const user = await login(username.trim(), password, remember)
+      const user = await signIn(username.trim(), password, remember)
       navigate(HOME_BY_ROLE[user.role] ?? '/dashboard', { replace: true })
     } catch (err) {
       setFailure(err.message)

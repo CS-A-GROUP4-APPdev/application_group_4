@@ -4,10 +4,10 @@ const LINKS = [
   ['Dashboard', '/dashboard'],
   ['Grades', '#grades'],
   ['Attendance', '#attendance'],
-  ['Notices', '#notices'],
 ]
 
-export default function ParentNavbar({ kids, childId, onChildChange, parentName, noticeCount }) {
+// kids = [{ id, name, grade }]
+export default function ParentNavbar({ kids, childId, onChildChange, parentName, onLogout }) {
   const [open, setOpen] = useState(false)
 
   return (
@@ -35,20 +35,20 @@ export default function ParentNavbar({ kids, childId, onChildChange, parentName,
         </nav>
 
         <div className="ms-auto d-flex align-items-center gap-3">
-          <select
-            className="form-select form-select-sm d-none d-lg-block"
-            aria-label="Choose child"
-            value={childId}
-            onChange={(e) => onChildChange(Number(e.target.value))}
-          >
-            {kids.map((k) => (
-              <option key={k.id} value={k.id}>{k.name}, Grade {k.grade}</option>
-            ))}
-          </select>
-          <a href="#notices" className="bell" aria-label={`Notices, ${noticeCount} new`}>
-            🔔<span className="badge rounded-pill">{noticeCount}</span>
-          </a>
+          {kids.length > 0 && (
+            <select
+              className="form-select form-select-sm d-none d-lg-block"
+              aria-label="Choose child"
+              value={childId ?? ''}
+              onChange={(e) => onChildChange(Number(e.target.value))}
+            >
+              {kids.map((k) => (
+                <option key={k.id} value={k.id}>{k.name}, {k.grade}</option>
+              ))}
+            </select>
+          )}
           <span className="d-none d-lg-inline small text-nowrap">Parent: {parentName}</span>
+          <button type="button" className="btn btn-outline-dark btn-sm text-nowrap" onClick={onLogout}>Log out</button>
         </div>
       </div>
     </header>

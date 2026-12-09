@@ -57,6 +57,10 @@ STAFF_ROLES = frozenset({
 })
 
 
+# Roles that record attendance (the /attendance screen). The principal can only view it.
+ATTENDANCE_ENCODER_ROLES = frozenset({User.Role.TEACHER, User.Role.ADVISER, User.Role.ADMIN})
+
+
 def effective_role(user):
     """The role used for access checks. Superusers count as admins; anonymous users have none."""
     if not getattr(user, "is_authenticated", False):
@@ -64,3 +68,10 @@ def effective_role(user):
     if user.is_superuser:
         return User.Role.ADMIN
     return user.role
+
+
+def can_encode_attendance(user):
+    """May this user record attendance? Anonymous and inactive accounts never may."""
+    if not getattr(user, "is_authenticated", False) or not user.is_active:
+        return False
+    return effective_role(user) in ATTENDANCE_ENCODER_ROLES

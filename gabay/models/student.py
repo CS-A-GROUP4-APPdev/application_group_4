@@ -59,6 +59,15 @@ class StudentQuerySet(models.QuerySet):
             lates=Count("attendance_records", filter=Q(attendance_records__status=Attendance.Status.LATE)),
         )
 
+    def in_class(self, grade_level, section):
+        """The students of one class (grade level and section), in roster order."""
+        return self.filter(grade_level=grade_level, section=section)
+
+    def class_groups(self):
+        """Rows of ``{"grade_level": 7, "section": "Rizal", "total": 12}``, lowest grade first."""
+        return (self.order_by().values("grade_level", "section").annotate(total=Count("id"))
+                .order_by("grade_level", "section"))
+
     def count_by_grade_level(self):
         """Rows of ``{"grade_level": 7, "total": 12}``, lowest grade first."""
         return self.order_by().values("grade_level").annotate(total=Count("id")).order_by("grade_level")
